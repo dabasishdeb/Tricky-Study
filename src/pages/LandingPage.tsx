@@ -8,7 +8,6 @@ import {
   Sun,
   Moon,
   CheckCircle2,
-  GraduationCap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Button, Card } from '../components/ui';
@@ -24,10 +23,11 @@ export function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white flex items-center justify-center shadow-sm">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <span className="font-bold text-lg tracking-tight">{t.brand}</span>
+            <img
+              src="/tricky-study-logo.jpg"
+              alt={t.brand}
+              className="h-10 w-auto rounded-lg object-cover bg-white px-1 shadow-sm"
+            />
           </div>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--text-secondary)]">

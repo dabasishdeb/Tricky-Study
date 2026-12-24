@@ -101,11 +101,14 @@ export function DashboardPage({ hasMistakeData = true }: DashboardPageProps) {
     <div className="min-h-screen flex bg-[var(--bg-primary)] text-[var(--text-primary)]">
       {/* Desktop Glassmorphism Sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 flex-col glass-sidebar text-slate-100 sticky top-0 h-screen">
-        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-white/10">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
-            <BookOpen className="w-4 h-4 text-white" />
+        <div className="h-16 px-4 flex items-center border-b border-white/10">
+          <div className="flex items-center gap-2 bg-white rounded-lg px-2 py-1 shadow-sm w-full justify-center">
+            <img
+              src="/tricky-study-logo.jpg"
+              alt="Tricky Study"
+              className="h-9 w-auto object-contain"
+            />
           </div>
-          <span className="font-bold text-base tracking-tight">Tricky Study</span>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-1">
