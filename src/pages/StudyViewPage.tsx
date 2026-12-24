@@ -38,13 +38,35 @@ export function StudyViewPage({ hasDocument = true }: StudyViewPageProps) {
   const [level, setLevel] = useState<SummaryLevel>('gist');
   const [outputLang, setOutputLang] = useState<'en' | 'bn'>(lang);
   const [speaking, setSpeaking] = useState(false);
+  const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
 
-  const pickFemaleVoice = (targetLang: 'en' | 'bn') => {
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const stopSpeaking = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  };
+
+  const pickVoice = (targetLang: 'en' | 'bn', gender: 'female' | 'male') => {
     const voices = window.speechSynthesis.getVoices();
     const langPrefix = targetLang === 'bn' ? 'bn' : 'en';
     const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(langPrefix));
-    const femalePattern = /female|zira|aria|jenny|samantha|victoria|karen|moira|tessa|kalpana|heera|nadia|tanisha|google/i;
-    return matching.find((v) => femalePattern.test(v.name)) || matching[0] || null;
+    const natural = matching.filter((v) => /natural|neural|online|google/i.test(v.name));
+    const pool = natural.length > 0 ? natural : matching;
+
+    const femalePattern = /female|zira|aria|jenny|samantha|victoria|karen|moira|tessa|kalpana|heera|nadia|tanisha|nabanita|ava|emma|maya|priya/i;
+    const malePattern = /male|david|mark|guy|andrew|brian|pradeep|bashkar|ravi|daniel|george|james|christopher|eric|ryan/i;
+    const pattern = gender === 'female' ? femalePattern : malePattern;
+
+    return pool.find((v) => pattern.test(v.name)) || matching.find((v) => pattern.test(v.name)) || pool[0] || matching[0] || null;
   };
 
   const speakText = (textToRead: string) => {
@@ -52,10 +74,10 @@ export function StudyViewPage({ hasDocument = true }: StudyViewPageProps) {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(textToRead);
     utterance.lang = outputLang === 'bn' ? 'bn-BD' : 'en-US';
-    const voice = pickFemaleVoice(outputLang);
+    const voice = pickVoice(outputLang, voiceGender);
     if (voice) utterance.voice = voice;
-    utterance.pitch = 1.1;
-    utterance.rate = 0.95;
+    utterance.pitch = voiceGender === 'female' ? 1.04 : 0.92;
+    utterance.rate = 0.96;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
@@ -65,8 +87,7 @@ export function StudyViewPage({ hasDocument = true }: StudyViewPageProps) {
   const handleReadAloud = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
+      stopSpeaking();
       return;
     }
     const textToRead =
@@ -203,14 +224,26 @@ export function StudyViewPage({ hasDocument = true }: StudyViewPageProps) {
           <div className="flex items-center gap-2">
             {hasDocument && (
               <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopSpeaking();
+                    setVoiceGender((g) => (g === 'female' ? 'male' : 'female'));
+                  }}
+                  className="px-2.5 h-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] cursor-pointer transition-colors"
+                >
+                  {voiceGender === 'female'
+                    ? outputLang === 'bn' ? 'নারী কণ্ঠ' : 'Female'
+                    : outputLang === 'bn' ? 'পুরুষ কণ্ঠ' : 'Male'}
+                </button>
                 <Button
-                  variant="outline"
+                  variant={speaking ? 'primary' : 'outline'}
                   size="sm"
                   leftIcon={speaking ? <Square className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                   onClick={handleReadAloud}
                 >
                   {speaking
-                    ? outputLang === 'bn' ? 'থামান' : 'Stop'
+                    ? outputLang === 'bn' ? 'থামান (Stop)' : 'Stop'
                     : outputLang === 'bn' ? 'শুনুন' : 'Read Aloud'}
                 </Button>
                 <Button
