@@ -52,7 +52,7 @@ const reviseNextList = {
 };
 
 export function DashboardPage({ hasMistakeData = true }: DashboardPageProps) {
-  const { t, lang, toggleLang, theme, toggleTheme, navigate, user } = useApp();
+  const { t, lang, toggleLang, theme, toggleTheme, navigate, user, activeDoc } = useApp();
   const [streak, setStreak] = useState(5);
   const [loggedToday, setLoggedToday] = useState(false);
   const [trickStats, setTrickStats] = useState<{
@@ -98,81 +98,141 @@ export function DashboardPage({ hasMistakeData = true }: DashboardPageProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            leftIcon={<ArrowLeft className="w-4 h-4" />}
-            onClick={() => navigate('landing')}
-          >
-            {t.dashboard.backHome}
-          </Button>
+    <div className="min-h-screen flex bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      {/* Desktop Glassmorphism Sidebar */}
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col glass-sidebar text-slate-100 sticky top-0 h-screen">
+        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-white/10">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+            <BookOpen className="w-4 h-4 text-white" />
+          </div>
+          <span className="font-bold text-base tracking-tight">Tricky Study</span>
+        </div>
 
-          <div className="flex items-center gap-2">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-1">
+          {studyTools.map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => navigate(tool.id)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer text-left"
+              >
+                <Icon className="w-4 h-4 text-blue-400 shrink-0" />
+                <span className="truncate">{tool.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
+          <span className="truncate">{user ? user.name : (lang === 'bn' ? 'অতিথি' : 'Guest')}</span>
+          <button
+            type="button"
+            onClick={() => navigate('landing')}
+            className="text-blue-400 hover:text-blue-300 cursor-pointer"
+          >
+            {lang === 'bn' ? 'হোম' : 'Home'}
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Shell */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Header */}
+        <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/75 backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <Button
               variant="ghost"
               size="sm"
-              onClick={toggleLang}
-              leftIcon={<Languages className="w-4 h-4" />}
+              leftIcon={<ArrowLeft className="w-4 h-4" />}
+              onClick={() => navigate('landing')}
             >
-              {t.nav.toggleLang}
+              {t.dashboard.backHome}
             </Button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={t.nav.toggleTheme}
-              className="w-9 h-9 inline-flex items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] cursor-pointer"
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={toggleLang}
+                leftIcon={<Languages className="w-4 h-4" />}
+              >
+                {t.nav.toggleLang}
+              </Button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={t.nav.toggleTheme}
+                className="w-9 h-9 inline-flex items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] cursor-pointer transition-colors"
+              >
+                {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-6 animate-ref-in">
+          <div className="glass-card rounded-[var(--radius-lg)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold mb-1 tracking-tight">
+                {user ? `${lang === 'bn' ? 'স্বাগতম' : 'Welcome'}, ${user.name} — ` : ''}
+                {t.dashboard.title}
+              </h1>
+              <p className="text-sm sm:text-base text-[var(--text-secondary)]">{t.dashboard.subtitle}</p>
+            </div>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => navigate('upload')}
+              leftIcon={<UploadCloud className="w-4 h-4" />}
             >
-              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-            </button>
+              {lang === 'bn' ? 'নতুন ডকুমেন্ট আপলোড' : 'Upload Document'}
+            </Button>
           </div>
-        </div>
-      </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-6 animate-ref-in">
-        <div className="glass-card rounded-[var(--radius-lg)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold mb-1 tracking-tight">
-              {user ? `${lang === 'bn' ? 'স্বাগতম' : 'Welcome'}, ${user.name} — ` : ''}
-              {t.dashboard.title}
-            </h1>
-            <p className="text-sm sm:text-base text-[var(--text-secondary)]">{t.dashboard.subtitle}</p>
+          {/* KPI Overview Cards (Real Data Only) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="glass-card glass-glow-hover rounded-[var(--radius-lg)] p-4 flex flex-col gap-1">
+              <span className="text-xs font-medium text-[var(--text-muted)]">{lang === 'bn' ? 'দৈনিক স্ট্রিক' : 'Daily Streak'}</span>
+              <span className="text-2xl font-extrabold text-[var(--warning)]">{streak} {t.dashboard.daysLabel}</span>
+            </div>
+            <div className="glass-card glass-glow-hover rounded-[var(--radius-lg)] p-4 flex flex-col gap-1">
+              <span className="text-xs font-medium text-[var(--text-muted)]">{lang === 'bn' ? 'সক্রিয় ডকুমেন্ট' : 'Active Document'}</span>
+              <span className="text-base font-bold truncate">{activeDoc ? activeDoc.title : (lang === 'bn' ? 'নেই' : 'None')}</span>
+            </div>
+            <div className="glass-card glass-glow-hover rounded-[var(--radius-lg)] p-4 flex flex-col gap-1">
+              <span className="text-xs font-medium text-[var(--text-muted)]">{lang === 'bn' ? 'পৃষ্ঠা সংখ্যা' : 'Total Pages'}</span>
+              <span className="text-2xl font-extrabold text-blue-500">{activeDoc ? activeDoc.pages.length : 0}</span>
+            </div>
+            <div className="glass-card glass-glow-hover rounded-[var(--radius-lg)] p-4 flex flex-col gap-1">
+              <span className="text-xs font-medium text-[var(--text-muted)]">{lang === 'bn' ? 'ফ্ল্যাশকার্ড' : 'Flashcards'}</span>
+              <span className="text-2xl font-extrabold text-emerald-500">{activeDoc ? activeDoc.flashcards.length : 0}</span>
+            </div>
           </div>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => navigate('upload')}
-            leftIcon={<UploadCloud className="w-4 h-4" />}
-          >
-            {lang === 'bn' ? 'নতুন ডকুমেন্ট আপলোড' : 'Upload Document'}
-          </Button>
-        </div>
 
-        {/* Study Tools Quick Access */}
-        <section>
-          <h2 className="text-base font-bold mb-3">
-            {lang === 'bn' ? 'সব স্টাডি টুলস' : 'All Study Tools'}
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
-            {studyTools.map((tool) => {
-              const Icon = tool.icon;
-              return (
-                <button
-                  key={tool.id}
-                  type="button"
-                  onClick={() => navigate(tool.id)}
-                  className="flex flex-col items-center justify-center gap-2 p-3.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)]/40 transition-colors cursor-pointer text-center"
-                >
-                  <Icon className="w-5 h-5 text-[var(--accent-primary)]" />
-                  <span className="text-xs font-semibold">{tool.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+          {/* Study Tools Quick Access (Mobile/Tablet & Grid) */}
+          <section>
+            <h2 className="text-base font-bold mb-3">
+              {lang === 'bn' ? 'সব স্টাডি টুলস' : 'All Study Tools'}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+              {studyTools.map((tool) => {
+                const Icon = tool.icon;
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    onClick={() => navigate(tool.id)}
+                    className="glass-card glass-glow-hover flex flex-col items-center justify-center gap-2 p-3.5 rounded-[var(--radius-md)] cursor-pointer text-center"
+                  >
+                    <Icon className="w-5 h-5 text-[var(--accent-primary)]" />
+                    <span className="text-xs font-semibold">{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
         {/* Top Row: Streak + Chapter Progress */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -292,6 +352,7 @@ export function DashboardPage({ hasMistakeData = true }: DashboardPageProps) {
           )}
         </Card>
       </main>
+      </div>
     </div>
   );
 }
