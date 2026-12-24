@@ -51,10 +51,32 @@ export interface ProcessedDocument {
 
 export function postFixBanglaText(text: string): string {
   return text
-    .replace(/\u200B|\u200C|\u200D/g, '')
+    .replace(/\u200B|\u200C|\u200D|\uFFFD|\u2261/g, '')
     .replace(/\s+([।,;:!?])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function hasGarbledBangla(text: string): boolean {
+  if (/[\u2261\uFFFD]/.test(text)) return true;
+  // Detect isolated matra/vowel sign followed by whitespace or another matra
+  if (/[\u09BE-\u09CD]\s+[\u09BE-\u09CD]/.test(text)) return true;
+  // Detect unusually high ratio of orphan Bangla matras
+  const matras = (text.match(/[\u09BE-\u09CC]/g) || []).length;
+  const chars = text.replace(/\s+/g, '').length;
+  return chars > 20 && /[\u0980-\u09FF]/.test(text) && matras > chars * 0.42;
+}
+
+async function ocrPdfPage(page: pdfjsLib.PDFPageProxy): Promise<string> {
+  const viewport = page.getViewport({ scale: 2.0 });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+  await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+  const result = await Tesseract.recognize(canvas, 'ben+eng');
+  return postFixBanglaText(result.data.text);
 }
 
 export async function extractPagesFromFile(file: File): Promise<PageText[]> {
@@ -67,11 +89,24 @@ export async function extractPagesFromFile(file: File): Promise<PageText[]> {
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
-      const text = content.items
+      let text = content.items
         .map((item) => ('str' in item ? item.str : ''))
         .join(' ')
         .replace(/\s+/g, ' ')
         .trim();
+
+      if (text && hasGarbledBangla(text) && typeof document !== 'undefined') {
+        try {
+          const ocrText = await ocrPdfPage(page);
+          if (ocrText.length > 20) text = ocrText;
+          else text = postFixBanglaText(text);
+        } catch {
+          text = postFixBanglaText(text);
+        }
+      } else {
+        text = postFixBanglaText(text);
+      }
+
       if (text) pages.push({ page: i, text });
     }
     return pages.length > 0 ? pages : [{ page: 1, text: `Uploaded PDF: ${file.name}` }];
