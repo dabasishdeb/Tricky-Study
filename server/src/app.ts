@@ -17,6 +17,7 @@ import { exportRouter } from './routes/export.js';
 import { privacyRouter } from './routes/privacy.js';
 import { tricksRouter } from './routes/tricks.js';
 import { plannerRouter } from './routes/planner.js';
+import { pdfAssistantRouter } from './routes/pdfAssistant.js';
 
 export function createApp() {
   const app = express();
@@ -39,6 +40,7 @@ export function createApp() {
   app.use('/api', privacyRouter);
   app.use('/api', tricksRouter);
   app.use('/api', plannerRouter);
+  app.use('/api', pdfAssistantRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

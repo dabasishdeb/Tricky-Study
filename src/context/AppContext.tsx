@@ -21,7 +21,8 @@ export type PageId =
   | 'chat'
   | 'planner'
   | 'focus'
-  | 'assignments';
+  | 'assignments'
+  | 'pdf-assistant';
 
 export interface UserProfile {
   name: string;

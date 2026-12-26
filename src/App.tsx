@@ -16,6 +16,7 @@ import { DocumentChatPage } from './pages/DocumentChatPage';
 import { StudyPlannerPage } from './pages/StudyPlannerPage';
 import { FocusTimerPage } from './pages/FocusTimerPage';
 import { AssignmentsPage } from './pages/AssignmentsPage';
+import { PdfAssistantPage } from './pages/PdfAssistantPage';
 
 function AppRoutes() {
   const { currentPage } = useApp();
@@ -35,6 +36,7 @@ function AppRoutes() {
   if (currentPage === 'planner') return <StudyPlannerPage />;
   if (currentPage === 'focus') return <FocusTimerPage />;
   if (currentPage === 'assignments') return <AssignmentsPage />;
+  if (currentPage === 'pdf-assistant') return <PdfAssistantPage />;
   return <LandingPage />;
 }
 

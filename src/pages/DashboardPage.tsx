@@ -69,6 +69,7 @@ export function DashboardPage({ hasMistakeData = true }: DashboardPageProps) {
   }, []);
 
   const studyTools = [
+    { id: 'pdf-assistant' as const, label: lang === 'bn' ? 'PDF অ্যাসিস্ট্যান্ট' : 'PDF Assistant', icon: Sparkles },
     { id: 'upload' as const, label: lang === 'bn' ? 'আপলোড ও OCR' : 'Upload & OCR', icon: UploadCloud },
     { id: 'study' as const, label: lang === 'bn' ? 'স্টাডি ভিউ' : 'Study View', icon: BookOpen },
     { id: 'flashcards' as const, label: lang === 'bn' ? 'ফ্ল্যাশকার্ড' : 'Flashcards', icon: Brain },
