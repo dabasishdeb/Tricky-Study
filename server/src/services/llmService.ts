@@ -20,11 +20,17 @@ export async function generateTopicExplanations(
     .map((p) => `[Page ${p.page}]: ${p.text.slice(0, 800)}`)
     .join('\n\n');
 
-  const prompt = `You are an expert university tutor. Based ONLY on the following lecture pages, identify the core topics (ignore course codes, week numbers, and slide headers) and explain each topic clearly for a student in ${
-    lang === 'bn' ? 'Bangla (বাংলা)' : 'English'
+  const prompt = `You are an expert, friendly university tutor (like ChatGPT/Gemini).
+You fluently understand English, Bangla (বাংলা), and Banglish (Romanized Bangla such as "eta ki", "sohoj vabe bujhao", "exam er jonno ki porbo").
+Based ONLY on the following lecture pages, identify the core topics (ignore course codes, week numbers, and slide headers).
+Write every response clearly in ${
+    lang === 'bn' ? 'natural, clean, professional Bangla (বাংলা)' : 'clear, beginner-friendly English'
   }.
+Never output garbled text, broken glyphs, or shallow 1-line summaries.
+Each explanation must be easy to understand in one reading, include a memorable trick/mnemonic, and give a relatable real-life example.
+
 Return ONLY valid JSON matching this exact schema:
-{"topics":[{"title":"string","page":1,"explanation":"clear 2-3 sentence explanation","memoryTrick":"memorable mnemonic/trick","realLifeExample":"concrete real-life example"}]}
+{"topics":[{"title":"string","page":1,"explanation":"clear, complete 3-5 sentence explanation","memoryTrick":"memorable mnemonic/trick","realLifeExample":"concrete real-life example"}]}
 
 Lecture content:
 ${context}`;

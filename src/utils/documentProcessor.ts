@@ -51,6 +51,7 @@ export interface ProcessedDocument {
 
 export function postFixBanglaText(text: string): string {
   return text
+    .normalize('NFC')
     .replace(/\u200B|\u200C|\u200D|\uFFFD|\u2261/g, '')
     .replace(/\s+([।,;:!?])/g, '$1')
     .replace(/\s+/g, ' ')
@@ -95,10 +96,10 @@ export async function extractPagesFromFile(file: File): Promise<PageText[]> {
         .replace(/\s+/g, ' ')
         .trim();
 
-      if (text && hasGarbledBangla(text) && typeof document !== 'undefined') {
+      if ((!text || text.length < 30 || hasGarbledBangla(text)) && typeof document !== 'undefined') {
         try {
           const ocrText = await ocrPdfPage(page);
-          if (ocrText.length > 20) text = ocrText;
+          if (ocrText.length > 15) text = ocrText;
           else text = postFixBanglaText(text);
         } catch {
           text = postFixBanglaText(text);
