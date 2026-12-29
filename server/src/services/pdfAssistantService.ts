@@ -87,14 +87,19 @@ async function generateWithRetryAndFallback(
   for (const model of models) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const res = await ai.models.generateContent({
-          model,
-          contents: contents as any,
-          config: {
-            systemInstruction,
-            responseMimeType: 'application/json',
-          },
-        });
+        const res = await Promise.race([
+          ai.models.generateContent({
+            model,
+            contents: contents as any,
+            config: {
+              systemInstruction,
+              responseMimeType: 'application/json',
+            },
+          }),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error(`Request timed out after 30s on ${model}`)), 30000)
+          ),
+        ]);
         const text = res.text || '';
         if (!text) throw new Error(`Empty response from ${model}`);
         return { text, modelUsed: model };

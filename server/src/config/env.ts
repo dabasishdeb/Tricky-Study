@@ -9,6 +9,6 @@ export const env = {
   databaseUrl: process.env.DATABASE_URL || '',
   jwtSecret: process.env.JWT_SECRET || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-helium',
-  geminiFallback: process.env.GEMINI_FALLBACK || 'gemini-3.5-flash-lite',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-flash-latest',
+  geminiFallback: process.env.GEMINI_FALLBACK || 'gemini-2.0-flash',
 };
